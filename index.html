@@ -57,7 +57,7 @@ footer{color:var(--mute);font-size:12px;margin-top:18px}
 <label>TP<select id="fTp"></select></label>
 <label>Subcon<select id="fSub"></select></label>
 <label>Plan (integration week)<select id="fPlan"></select></label>
-<label class="ck"><input type="checkbox" id="fFz">Hide Suggest Freeze</label>
+<label class="ck"><input type="checkbox" id="fFz">Hide Suggest Freeze / Drop</label>
 </div>
 <div class="pane" data-p="ov">
 <section class="kpi" id="kpi"></section>
@@ -94,19 +94,20 @@ let D=[],STR=[];const E={"s": "twLLEIEIfoGnJl/IU1mXRg==", "i": "nWkVaXIZCy5Cv3qg
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BL='03. Install - Integration';
+const FZ=r=>r.tgt==='Suggest Freeze'||r.tgt==='DROP';
 const f={tp:'',sub:'',plan:'',nofz:false,q:''};
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const GR=[['OA done',['06. OA Done'],'--g1'],['Integrated, awaiting ATP/OA',['04. Integration-ATP','05. ATP-OA'],'--g2'],['Installed, not yet integrated',[BL],'--g3'],['RFI to Install',['01. RFI - MOS','02. MOS - Install'],'--g4'],['Below RFI',['00. Below RFI'],'--g5']];
 const sum=(a,k)=>a.reduce((t,r)=>t+r[k],0);
 const med=a=>{if(!a.length)return 0;a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 const opts=(id,k)=>{const v=[...new Set(D.map(r=>r[k]))].filter(x=>!(k==='sub'&&x==='(blank)')).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));$(id).innerHTML='<option value="">All</option>'+v.map(x=>'<option>'+esc(x)+'</option>').join('')};
-const rows=()=>D.filter(r=>(!f.tp||r.tp===f.tp)&&(!f.sub||r.sub===f.sub)&&(!f.plan||r.plan===f.plan)&&!(f.nofz&&r.tgt==='Suggest Freeze'));
+const rows=()=>D.filter(r=>(!f.tp||r.tp===f.tp)&&(!f.sub||r.sub===f.sub)&&(!f.plan||r.plan===f.plan)&&!(f.nofz&&FZ(r)));
 const mlabel=k=>{const[y,m]=k.split('-');return '<b>'+MN[+m-1]+'</b>'+y};
 function render(){
 const R=rows(),n=R.length,pc=(v,t)=>t?Math.round(v/t*100):0;
 const RF=R.filter(r=>r.rf),RX=sum(R,'rx'),AS=new Date('2026-12-14T00:00:00Z'),dk=o=>new Date(AS-o*864e5).toISOString().slice(0,10),LD=RF.reduce((m,r)=>r.rf>m?r.rf:m,'');
-const oa=sum(R,'o'),bl=R.filter(r=>r.gap===BL),b0=R.filter(r=>r.gap.startsWith('00')).length,fz=R.filter(r=>r.tgt==='Suggest Freeze').length;
-$('#kpi').innerHTML=[[n,'Total sites'],[sum(R,'g')+' ('+pc(sum(R,'g'),n)+'%)','Total integration'],[bl.length,'Installed, not yet integrated (median '+med(bl.map(r=>r.age))+' days)'],[b0,'Below RFI'],[fz,'Suggest Freeze'],[RF.length+RX,'RFI total (all time)']].map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+const oa=sum(R,'o'),bl=R.filter(r=>r.gap===BL),b0=R.filter(r=>r.gap.startsWith('00')).length,fz=R.filter(FZ).length;
+$('#kpi').innerHTML=[[n,'Total sites'],[sum(R,'g')+' ('+pc(sum(R,'g'),n)+'%)','Total integration'],[bl.length,'Installed, not yet integrated (median '+med(bl.map(r=>r.age))+' days)'],[b0,'Below RFI'],[fz,'Suggest Freeze / Drop'],[RF.length+RX,'RFI total (all time)']].map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
 const st=[['SOW',n],['MOS',sum(R,'m')],['Install',sum(R,'i')],['SVQC',sum(R,'s')],['Integration',sum(R,'g')],['OA',oa],['ATP',sum(R,'a')]];
 $('#funnel').innerHTML=st.map((s,k)=>{const d=k?st[k-1][1]-s[1]:0;return '<div class="fr"><span>'+s[0]+'</span><div class="bar"><i style="width:'+pc(s[1],n)+'%"></i></div><b>'+s[1]+'</b><em>'+pc(s[1],n)+'%</em><small class="'+(d>=100?'warn':'')+'">'+(k&&d>0?'−'+d:'')+'</small></div>'}).join('');
 
