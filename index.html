@@ -90,7 +90,7 @@ footer{color:var(--mute);font-size:12px;margin-top:18px}
 <div class="pane" data-p="ioh" hidden>
 <section class="kpi" id="iohk"></section>
 <section class="card" style="margin-bottom:14px"><h2>Progress Lease Capacity IOH</h2><p class="sub" style="margin:0 0 10px">IOH sites (Final Assistant = IOH) by lease capacity progress and Subcon. Follows the filters at the top.</p><div class="tw"><table id="ioht"></table></div><p class="sub" id="iohn" style="margin:8px 0 0"></p></section>
-<section class="card" style="margin-bottom:14px"><h2>IOH side complete, not yet integrated</h2><p class="sub" style="margin:0 0 10px">IOH sites where CR Process IOH is Completed and Remark IOH Patching is Integrated, but Integration is not done yet. These should be able to proceed to Integration once installed.</p><div class="lh"><h3 id="iohc" style="color:var(--ink)"></h3><div class="lc"><button class="cpb" id="iohcp">Copy for Excel</button></div></div><div class="tw scroll"><table id="iohl"></table></div></section>
+<section class="card" style="margin-bottom:14px"><h2>IOH side complete, not yet integrated</h2><p class="sub" style="margin:0 0 10px">IOH sites where CR Process IOH is Completed and Remark IOH Patching is Integrated, but Integration is not done yet. These should be able to proceed to Integration once installed.</p><div class="lh"><h3 id="iohc" style="color:var(--ink)"></h3><div class="lc"><input type="search" id="iohq" placeholder="Search Site ID Surge or DU ID" aria-label="Search IOH sites by Site ID Surge or DU ID"><button class="cpb" id="iohcp">Copy for Excel</button></div></div><div class="tw scroll"><table id="iohl"></table></div></section>
 </div>
 <footer>This dashboard contains restricted company data. Share the link and password only through approved channels.</footer>
 </main>
@@ -176,11 +176,11 @@ const isb=[...new Set(IR.map(r=>r.sub))].sort((a,b)=>IR.filter(r=>r.sub===b).len
 const cell=(q,c)=>{const v=q.filter(r=>lv(r)===c).length;return v||'<span style="color:var(--mute)">0</span>'};
 $('#ioht').innerHTML='<tr><th>Subcon</th>'+cols.map((c,k)=>'<th class="n" style="background:'+hs(k)+';color:#fff">'+esc(c)+'</th>').join('')+'<th class="n">Total</th></tr>'+isb.map(sb=>{const q=IR.filter(r=>r.sub===sb);return '<tr><td>'+esc(sb)+'</td>'+cols.map((c,k)=>'<td class="n" style="background:'+bg(k)+'">'+cell(q,c)+'</td>').join('')+'<td class="n"><b>'+q.length+'</b></td></tr>'}).join('')+'<tr><td><b>Total</b></td>'+cols.map((c,k)=>'<td class="n" style="background:'+bg(k)+'"><b>'+IR.filter(r=>lv(r)===c).length+'</b></td>').join('')+'<td class="n"><b>'+IR.length+'</b></td></tr>';
 const nu=IR.filter(r=>!r.lc).length;$('#iohn').textContent=nu?nu+' IOH site'+(nu>1?'s have':' has')+' no lease capacity progress filled in yet.':'';
-const IL=IR.filter(r=>r.cr&&r.pt&&!r.g).sort((a,b)=>a.gap.localeCompare(b.gap)||a.id.localeCompare(b.id,undefined,{numeric:true}));
-const g3=IL.filter(r=>r.gap===BL).length;$('#iohc').textContent=IL.length+' sites ('+g3+' already installed, '+(IL.length-g3)+' not installed yet)';
+const IQ=($('#iohq').value||'').trim().toLowerCase(),IA0=IR.filter(r=>r.cr&&r.pt&&!r.g).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})),IL=IA0.filter(r=>!IQ||(r.id+' '+r.du).toLowerCase().includes(IQ));
+const g3=IL.filter(r=>r.gap===BL).length;$('#iohc').textContent=IQ?IL.length+' of '+IA0.length+' sites match ('+g3+' already installed)':IL.length+' sites ('+g3+' already installed, '+(IL.length-g3)+' not installed yet)';
 const IH=['Site ID TP','Site ID Surge','DU ID','Site name','Subcon','GAP WL','Lease capacity progress'],IA=IL.map(r=>[r.tpid,r.id,r.du,r.nm,r.sub,r.gap,r.lc||NU]);
 $('#iohl').innerHTML='<tr>'+IH.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+IA.map(x=>'<tr'+(x[5]===BL?'':' style="opacity:.75"')+'>'+x.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
-$('#iohcp').onclick=e=>cpyT(IH,IA,e.currentTarget);}}
+$('#iohq').oninput=()=>render();$('#iohcp').onclick=e=>cpyT(IH,IA,e.currentTarget);}}
 opts('#fTp','tp');opts('#fSub','sub');opts('#fPlan','plan');
 $('#fTp').onchange=e=>{f.tp=e.target.value;render()};$('#fSub').onchange=e=>{f.sub=e.target.value;render()};$('#fPlan').onchange=e=>{f.plan=e.target.value;render()};
 $('#fFz').onchange=e=>{f.nofz=e.target.checked;render()};$('#fQ').oninput=e=>{f.q=e.target.value;render()};
