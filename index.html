@@ -204,6 +204,6 @@ $('#go').onclick=unlock;$('#pw').onkeydown=e=>{if(e.key==='Enter')unlock()};
 render();
 
 {const TB=[...document.querySelectorAll('#tabs button')],PN=[...document.querySelectorAll('.pane')];
-const go=t=>{TB.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));PN.forEach(p=>p.hidden=p.dataset.p!==t);try{localStorage.setItem('fwaTab',t)}catch(e){}};
-TB.forEach(b=>b.onclick=()=>go(b.dataset.t));let t0='ov';try{t0=localStorage.getItem('fwaTab')||'ov'}catch(e){}if(!TB.some(b=>b.dataset.t===t0))t0='ov';go(t0);}
+const go=t=>{TB.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));PN.forEach(p=>p.hidden=p.dataset.p!==t);};
+TB.forEach(b=>b.onclick=()=>go(b.dataset.t));go('ov');}
 </script></body></html>
