@@ -43,7 +43,7 @@ label.ck{flex-direction:row;align-items:center;gap:6px;color:var(--ink);padding-
 .stk{display:flex;height:16px}.stk i{display:block;height:100%}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-weight:600;color:var(--mute);font-size:12px;position:sticky;top:0;background:var(--card)}
+th{font-weight:600;color:var(--mute);font-size:12px;position:sticky;top:0;z-index:2;background:var(--card)}.seg{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}.seg button{font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.seg button.on{background:#0b7a75;border-color:#0b7a75;color:#fff}
 td.n,th.n{text-align:right}.mini{display:inline-block;width:70px;height:8px;background:var(--bg);border-radius:3px;vertical-align:middle;margin-right:6px}.mini i{display:block;height:100%;background:var(--acc);border-radius:3px}
 .scroll{max-height:460px;overflow:auto}
 .age1{color:var(--warn);font-weight:600}.age2{color:var(--bad);font-weight:600}
@@ -90,7 +90,7 @@ footer{color:var(--mute);font-size:12px;margin-top:18px}
 <div class="pane" data-p="ioh" hidden>
 <section class="kpi" id="iohk"></section>
 <section class="card" style="margin-bottom:14px"><h2>Progress Lease Capacity IOH</h2><p class="sub" style="margin:0 0 10px">IOH sites (Final Assistant = IOH) by lease capacity progress and Subcon. Follows the filters at the top.</p><div class="tw"><table id="ioht"></table></div><p class="sub" id="iohn" style="margin:8px 0 0"></p></section>
-<section class="card" style="margin-bottom:14px"><h2>IOH side complete, not yet integrated</h2><p class="sub" style="margin:0 0 10px">IOH sites where CR Process IOH is Completed and Remark IOH Patching is Integrated, but Integration is not done yet. These should be able to proceed to Integration once installed.</p><div class="lh"><h3 id="iohc" style="color:var(--ink)"></h3><div class="lc"><input type="search" id="iohq" placeholder="Search Site ID Surge or DU ID" aria-label="Search IOH sites by Site ID Surge or DU ID"><button class="cpb" id="iohcp">Copy for Excel</button></div></div><div class="tw scroll"><table id="iohl"></table></div></section>
+<section class="card" style="margin-bottom:14px"><h2>IOH sites with CR and Patching done</h2><p class="sub" style="margin:0 0 10px">IOH sites where CR Process IOH is Completed and Remark IOH Patching is Integrated. Use the buttons to see only the sites not integrated yet, or all sites with CR and Patching done.</p><div class="seg" id="iohv"><button data-v="p" class="on">Not integrated yet</button><button data-v="a">All CR + Patching done</button></div><div class="lh"><h3 id="iohc" style="color:var(--ink)"></h3><div class="lc"><input type="search" id="iohq" placeholder="Search Site ID Surge or TP" aria-label="Search IOH sites by Site ID Surge or Site ID TP"><button class="cpb" id="iohcp">Copy for Excel</button></div></div><div class="tw scroll"><table id="iohl"></table></div></section>
 </div>
 <footer>This dashboard contains restricted company data. Share the link and password only through approved channels.</footer>
 </main>
@@ -176,10 +176,12 @@ const isb=[...new Set(IR.map(r=>r.sub))].sort((a,b)=>IR.filter(r=>r.sub===b).len
 const cell=(q,c)=>{const v=q.filter(r=>lv(r)===c).length;return v||'<span style="color:var(--mute)">0</span>'};
 $('#ioht').innerHTML='<tr><th>Subcon</th>'+cols.map((c,k)=>'<th class="n" style="background:'+hs(k)+';color:#fff">'+esc(c)+'</th>').join('')+'<th class="n">Total</th></tr>'+isb.map(sb=>{const q=IR.filter(r=>r.sub===sb);return '<tr><td>'+esc(sb)+'</td>'+cols.map((c,k)=>'<td class="n" style="background:'+bg(k)+'">'+cell(q,c)+'</td>').join('')+'<td class="n"><b>'+q.length+'</b></td></tr>'}).join('')+'<tr><td><b>Total</b></td>'+cols.map((c,k)=>'<td class="n" style="background:'+bg(k)+'"><b>'+IR.filter(r=>lv(r)===c).length+'</b></td>').join('')+'<td class="n"><b>'+IR.length+'</b></td></tr>';
 const nu=IR.filter(r=>!r.lc).length;$('#iohn').textContent=nu?nu+' IOH site'+(nu>1?'s have':' has')+' no lease capacity progress filled in yet.':'';
-const IQ=($('#iohq').value||'').trim().toLowerCase(),IA0=IR.filter(r=>r.cr&&r.pt&&!r.g).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})),IL=IA0.filter(r=>!IQ||(r.id+' '+r.du).toLowerCase().includes(IQ));
-const g3=IL.filter(r=>r.gap===BL).length;$('#iohc').textContent=IQ?IL.length+' of '+IA0.length+' sites match ('+g3+' already installed)':IL.length+' sites ('+g3+' already installed, '+(IL.length-g3)+' not installed yet)';
-const IH=['Site ID TP','Site ID Surge','DU ID','Site name','Subcon','GAP WL','Lease capacity progress'],IA=IL.map(r=>[r.tpid,r.id,r.du,r.nm,r.sub,r.gap,r.lc||NU]);
-$('#iohl').innerHTML='<tr>'+IH.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+IA.map(x=>'<tr'+(x[5]===BL?'':' style="opacity:.75"')+'>'+x.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
+const BS=r=>!r.sub||r.sub==='(blank)',IQ=($('#iohq').value||'').trim().toLowerCase(),IV=window.iohV||'p',IB=IR.filter(r=>r.cr&&r.pt),IA0=(IV==='a'?IB:IB.filter(r=>!r.g)).slice().sort((a,b)=>(BS(a)?1:0)-(BS(b)?1:0)||a.id.localeCompare(b.id,undefined,{numeric:true})),IL=IA0.filter(r=>!IQ||(r.id+' '+r.tpid+' '+r.du).toLowerCase().includes(IQ));
+const g3=IL.filter(r=>!r.g&&r.gap===BL).length,gi=IL.filter(r=>r.g).length,gn=IL.filter(r=>!r.g&&r.gap!==BL).length;
+$('#iohc').textContent=(IQ?IL.length+' of '+IA0.length+' sites match':IL.length+' sites')+' ('+(IV==='a'?gi+' integrated, ':'')+g3+' installed not integrated, '+gn+' not installed yet)';
+document.querySelectorAll('#iohv button').forEach(x=>{x.classList.toggle('on',x.dataset.v===IV);x.onclick=()=>{window.iohV=x.dataset.v;render()}});
+const IH=['Site ID TP','Site ID Surge','Site name','Subcon','GAP WL','Lease capacity progress'],IA=IL.map(r=>[r.tpid,r.id,r.nm,r.sub,r.gap,r.lc||NU]),ID=IL.map(r=>!r.g&&r.gap!==BL);
+$('#iohl').innerHTML='<tr>'+IH.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+IA.map((x,i)=>'<tr'+(ID[i]?' style="color:var(--mute)"':'')+'>'+x.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
 $('#iohq').oninput=()=>render();$('#iohcp').onclick=e=>cpyT(IH,IA,e.currentTarget);}}
 opts('#fTp','tp');opts('#fSub','sub');opts('#fPlan','plan');
 $('#fTp').onchange=e=>{f.tp=e.target.value;render()};$('#fSub').onchange=e=>{f.sub=e.target.value;render()};$('#fPlan').onchange=e=>{f.plan=e.target.value;render()};
