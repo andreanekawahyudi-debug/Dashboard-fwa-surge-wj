@@ -115,8 +115,8 @@ input[type=search],.df input{padding:7px 10px}
 </div>
 </div>
 <div class="pane" data-p="tr" hidden>
-<section class="card" style="margin-bottom:14px"><h2>H1 vs H2 2026: MOS, Install, Integration, OA</h2><div class="lg"><span><i style="background:var(--g4)"></i>H1 (Jan–Jun 2026)</span><span><i style="background:var(--acc)"></i>H2 (Jul–Dec 2026, to date)</span></div><div class="tw scroll"><table id="hlf"></table></div><p class="sub" id="hln" style="margin:8px 0 0"></p></section>
-<section class="card" style="margin-bottom:14px"><h2>Quarterly comparison 2026 (Q1–Q4): MOS, Install, Integration, OA</h2><div class="lg"><span><i style="background:hsl(0 68% 45%)"></i>Q1</span><span><i style="background:hsl(40 68% 42%)"></i>Q2</span><span><i style="background:hsl(90 55% 38%)"></i>Q3</span><span><i style="background:hsl(135 60% 32%)"></i>Q4 (to date)</span></div><div class="tw scroll"><table id="qtr"></table></div><p class="sub" id="qtn" style="margin:8px 0 0"></p></section>
+<section class="card" style="margin-bottom:14px"><h2>H1 vs H2 2026: MOS, Install, Integration, OA, ATP</h2><div class="lg"><span><i style="background:var(--g4)"></i>H1 (Jan–Jun 2026)</span><span><i style="background:var(--acc)"></i>H2 (Jul–Dec 2026, to date)</span></div><div class="tw scroll"><table id="hlf"></table></div><p class="sub" id="hln" style="margin:8px 0 0"></p></section>
+<section class="card" style="margin-bottom:14px"><h2>Quarterly comparison 2026 (Q1–Q4): MOS, Install, Integration, OA, ATP</h2><div class="lg"><span><i style="background:hsl(0 68% 45%)"></i>Q1</span><span><i style="background:hsl(40 68% 42%)"></i>Q2</span><span><i style="background:hsl(90 55% 38%)"></i>Q3</span><span><i style="background:hsl(135 60% 32%)"></i>Q4 (to date)</span></div><div class="tw scroll"><table id="qtr"></table></div><p class="sub" id="qtn" style="margin:8px 0 0"></p></section>
 <section class="card" style="margin-bottom:14px"><h2>Monthly trend 2026 (Jan–Dec)</h2><div class="mch" id="mch"></div><p class="sub" style="margin:8px 0 0">Total = all sites that reached the stage (same as the Overview funnel); 2026 = events dated in 2026 only, shown in the chart. ATP month = ATP Act date, or the ATP Month column when ATP Act only says "Done" (82 sites). Dashed line = current month, still running. Follows the filters at the top.</p></section>
 </div>
 <div class="pane" data-p="up" hidden>
@@ -194,7 +194,7 @@ const sts=[...SO,...[...new Set(Ra.map(stOf))].filter(x=>!SO.includes(x)).sort()
 const sbs=[...new Set(Ra.map(r=>r.sub))].filter(s=>s&&s!=='(blank)').map(s=>({s,q:Ra.filter(r=>r.sub===s)})).sort((a,b)=>b.q.length-a.q.length);
 $('#atps').innerHTML='<tr><th>Subcon</th>'+sts.map(s=>'<th class="n" style="background:'+hc(s)+';color:#fff">'+esc(s)+'</th>').join('')+'<th class="n">Total</th></tr>'+sbs.map(x=>'<tr><td>'+esc(x.s)+'</td>'+sts.map(s=>'<td class="n" style="background:'+bc(s)+'">'+cell(x.q,r=>stOf(r)===s)+'</td>').join('')+'<td class="n"><b>'+x.q.length+'</b></td></tr>').join('')+'<tr><td><b>Total</b></td>'+sts.map(s=>'<td class="n" style="background:'+bc(s)+'"><b>'+cell(Ra,r=>stOf(r)===s)+'</b></td>').join('')+'<td class="n"><b>'+Ra.length+'</b></td></tr>';
 const nb=Ra.length-sbs.reduce((t,x)=>t+x.q.length,0);$('#atpn').textContent=nb?'Total includes '+nb+' site'+(nb>1?'s':'')+' with blank Subcon, not listed as a row above.':'';
-const HS=[['MOS',r=>r.dm],['Install',r=>r.di],['Integration',r=>r.dg],['OA',r=>r.oM]];
+const HS=[['MOS',r=>r.dm],['Install',r=>r.di],['Integration',r=>r.dg],['OA',r=>r.oM],['ATP',r=>r.aM]];
 const hv=HS.map(([nm,f])=>{let a=0,b=0,p=0;R.forEach(r=>{const m=(f(r)||'').slice(0,7);if(!m)return;if(m<'2026-01')p++;else if(m<'2026-07')a++;else b++});return{nm,a,b,p}});
 const hmx=Math.max(1,...hv.flatMap(x=>[x.a,x.b])),hld=R.reduce((m,r)=>[r.dm,r.di,r.dg].reduce((t,v)=>v>t?v:t,m),'');
 const hb=(v,c)=>'<div style="height:6px;background:var(--bg);border-radius:3px;margin-top:4px"><i style="display:block;height:100%;width:'+Math.round(v/hmx*100)+'%;background:'+c+';border-radius:3px"></i></div>';
@@ -202,7 +202,7 @@ $('#hlf').innerHTML='<tr><th>Stage</th><th class="n">H1<br>Jan–Jun</th><th cla
 const hp=hv.filter(x=>x.p).map(x=>x.nm+' '+x.p).join(', ');
 $('#hln').textContent='H2 is still running: data up to '+(hld?(+hld.slice(8))+' '+MN[+hld.slice(5,7)-1]+' '+hld.slice(0,4):'-')+'. Increase = (H2 − H1) ÷ H1.'+(hp?' Before 2026 and not counted: '+hp+'.':'');
 
-{const QH=[0,40,90,135],QS=[['MOS',r=>r.dm],['Install',r=>r.di],['Integration',r=>r.dg],['OA',r=>r.oM]];
+{const QH=[0,40,90,135],QS=[['MOS',r=>r.dm],['Install',r=>r.di],['Integration',r=>r.dg],['OA',r=>r.oM],['ATP',r=>r.aM]];
 const qv=QS.map(([nm,f])=>{const c=[0,0,0,0];R.forEach(r=>{const m=(f(r)||'').slice(0,7);if(m.slice(0,4)!=='2026')return;c[Math.floor((+m.slice(5,7)-1)/3)]++});return{nm,c}});
 const qm=Math.max(1,...qv.flatMap(x=>x.c));
 const qd=(v,p,h)=>'<td class="n">'+v+'<div style="height:6px;background:var(--bg);border-radius:3px;margin-top:4px"><i style="display:block;height:100%;width:'+Math.round(v/qm*100)+'%;background:hsl('+h+' 60% 40%);border-radius:3px"></i></div>'+(p==null?'':'<small style="color:'+(v>=p?'var(--ok)':'var(--bad)')+'">'+(p?((v>=p?'+':'')+((v-p)/p*100).toFixed(0)+'% vs prev. Q'):(v?'new':'')) +'</small>')+'</td>';
