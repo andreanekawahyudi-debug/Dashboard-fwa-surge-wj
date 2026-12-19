@@ -120,7 +120,7 @@ input[type=search],.df input{padding:7px 10px}
 <section class="card" style="margin-bottom:14px"><h2>Monthly trend 2026 (Jan–Dec)</h2><div class="mch" id="mch"></div><p class="sub" style="margin:8px 0 0">Total = all sites that reached the stage (same as the Overview funnel); 2026 = events dated in 2026 only, shown in the chart. ATP month = ATP Act date, or the ATP Month column when ATP Act only says "Done" (82 sites). Dashed line = current month, still running. Follows the filters at the top.</p></section>
 </div>
 <div class="pane" data-p="up" hidden>
-<section class="card" style="margin-bottom:14px"><h2>Latest update</h2><div id="lat"></div></section>
+<section class="card" style="margin-bottom:14px"><h2>Latest update</h2><div id="lat"></div><p class="sub" style="margin:8px 0 0">ATP lists sites with an ATP Act date. 82 older sites only say "Done" in ATP Act (no date), so they do not appear in a daily list.</p></section>
 </div>
 <div class="pane" data-p="sb" hidden>
 <section class="card" style="margin-bottom:14px"><h2>ATP WL status by Subcon</h2><div class="tw"><table id="atps"></table></div><p class="sub" id="atpn" style="margin:8px 0 0"></p></section>
@@ -169,7 +169,7 @@ $('#kpi').innerHTML=[[n,'Total sites'],[sum(R,'g')+' ('+pc(sum(R,'g'),n)+'%)','T
 const st=[['SOW',n],['MOS',sum(R,'m')],['Install',sum(R,'i')],['SVQC',sum(R,'s')],['Integration',sum(R,'g')],['OA',oa],['ATP',sum(R,'a')]];
 $('#funnel').innerHTML=st.map((s,k)=>{const d=k?st[k-1][1]-s[1]:0;return '<div class="fr"><span>'+s[0]+'</span><div class="bar"><i style="width:'+pc(s[1],n)+'%"></i></div><b>'+s[1]+'</b><em>'+pc(s[1],n)+'%</em><small class="'+(d>=100?'warn':'')+'">'+(k&&d>0?'−'+d:'')+'</small></div>'}).join('');
 
-const LS=[['r','rf','RFI',1],['m','dm','MOS',0],['i','di','Install',0],['g','dg','Integration',0],['o','do','OA',0]];
+const LS=[['r','rf','RFI',1],['m','dm','MOS',0],['i','di','Install',0],['g','dg','Integration',0],['o','do','OA',0],['at','da','ATP',0]];
 window.LL={};
 const LH=LS.map(([k,f,nm,full],j)=>{const hu=Math.round(135*j/(LS.length-1));const ds=[...new Set(R.map(r=>r[f]).filter(Boolean))].sort().reverse();if(!ds.includes(sel[k]))sel[k]=ds[0]||'';
 const Lk=R.filter(r=>sel[k]&&r[f]===sel[k]).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));LL[k]=Lk;
