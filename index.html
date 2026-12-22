@@ -268,7 +268,7 @@ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(E.s),iterations:E.
 const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(E.i)},k,b64(E.c));
 const J=JSON.parse(new TextDecoder().decode(p));D=Array.isArray(J)?J:J.d;STR=Array.isArray(J)?[]:(J.x||[]);opts('#fTp','tp');opts('#fSub','sub');opts('#fPlan','plan');render();$('#lock').hidden=true;$('#app').hidden=false}
 catch(e){m.textContent='Wrong password, or this browser does not support encryption.'}}
-const sel={r:'',m:'',i:'',g:'',o:''};let slk='',SLR=[],STA=[];const OPN={};
+const sel={r:'',m:'',i:'',g:'',o:''};let slk='',SLR=[],STA=[];const OPN={r:1,m:1,i:1,g:1,o:1,at:1};
 const RHF=['Site ID TP','Site ID Surge','DU ID','Site name','Kab/Kota','Long','Lat'],RHS=['DU ID','Site name'];
 const rowF=r=>[r.tpid,r.id,r.du,r.nm,r.kab,r.lon==null?'':r.lon,r.lat==null?'':r.lat],rowS=r=>[r.du,r.nm];
 const tbl=(L,full)=>{const H=full?RHF:RHS,fn=full?rowF:rowS,c=j=>full&&j>4?' class="n"':'';return '<tr>'+H.map((x,j)=>'<th'+c(j)+'>'+esc(x)+'</th>').join('')+'</tr>'+L.map(r=>'<tr>'+fn(r).map((v,j)=>'<td'+c(j)+'>'+esc(v)+'</td>').join('')+'</tr>').join('')};
