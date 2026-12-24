@@ -124,7 +124,7 @@ input[type=search],.df input{padding:7px 10px}
 </div>
 <div class="pane" data-p="sb" hidden>
 <section class="card" style="margin-bottom:14px"><h2>ATP WL status by Subcon</h2><div class="tw"><table id="atps"></table></div><p class="sub" id="atpn" style="margin:8px 0 0"></p></section>
-<section class="card" style="margin-bottom:14px"><h2>ATP WL sites by status</h2><p class="sub" style="margin:0 0 10px">Choose a status to see which sites are in it. You can also click a number in the table above to see only that Subcon. Follows the filters at the top.</p><div class="seg" id="atpv"></div><div class="lh"><h3 id="atpc" style="color:var(--ink)"></h3><div class="lc"><select id="atpsb" aria-label="Filter ATP WL sites by Subcon"></select><button class="cpb" id="atpcp2">Copy DU ID, name, status</button><button class="cpb" id="atpcp">Copy for Excel</button></div></div><div class="tw scroll"><table id="atpl"></table></div></section>
+<section class="card" style="margin-bottom:14px"><h2>ATP WL sites by status</h2><p class="sub" style="margin:0 0 10px">Choose a status to see which sites are in it. You can also click a number in the table above to see only that Subcon. Follows the filters at the top.</p><div class="seg" id="atpv"></div><div class="lh"><h3 id="atpc" style="color:var(--ink)"></h3><div class="lc"><select id="atpsb" aria-label="Filter ATP WL sites by Subcon"></select><button class="cpb" id="atpcp">Copy for Excel</button></div></div><div class="tw scroll"><table id="atpl"></table></div></section>
 <section class="card" style="margin-bottom:14px"><h2>Subcon performance (ranked by installs)</h2><div class="tw"><table id="subs"></table></div><p class="sub" style="margin:8px 0 0">Percentages = share of the subcon's sites. Gap = Install − Integration (installed, not yet integrated). Rank colour runs from green (top) to red (bottom).</p></section>
 </div>
 <div class="pane" data-p="sl" hidden>
@@ -200,7 +200,7 @@ $('#atpv').innerHTML=CS.map(s=>'<button data-ak="'+esc(s)+'" data-as="'+esc(AB_)
 {const so=['<option value="">All Subcons ('+Ra.length+')</option>',...sbs.map(x=>'<option value="'+esc(x.s)+'">'+esc(x.s)+' ('+x.q.length+')</option>')];const nbk=Ra.filter(bk).length;if(nbk)so.push('<option value="(blank)">(blank) ('+nbk+')</option>');$('#atpsb').innerHTML=so.join('');$('#atpsb').value=AB_;$('#atpsb').onchange=e=>{window.atpSb=e.target.value;render()}}
 $('#atpc').textContent=LA.length+' sites: '+AS_+' - '+(AB_||'all Subcons')+' (GAP 04 to 06, '+RB.length+' sites in '+(AB_||'total')+')';
 $('#atpl').innerHTML='<tr>'+AH.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+AA.map(x=>'<tr>'+x.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
-$('#atpcp').onclick=e=>cpyT(AH,AA,e.currentTarget);$('#atpcp2').onclick=e=>cpyT(['DU ID','Site name','ATP WL status'],LA.map(r=>[r.du,r.nm,stOf(r)]),e.currentTarget)}
+$('#atpcp').onclick=e=>cpyT(['DU ID','Site name','ATP WL status'],LA.map(r=>[r.du,r.nm,stOf(r)]),e.currentTarget)}
 const HS=[['MOS',r=>r.dm],['Install',r=>r.di],['Integration',r=>r.dg],['OA',r=>r.oM],['ATP',r=>r.aM]];
 const hv=HS.map(([nm,f])=>{let a=0,b=0,p=0;R.forEach(r=>{const m=(f(r)||'').slice(0,7);if(!m)return;if(m<'2026-01')p++;else if(m<'2026-07')a++;else b++});return{nm,a,b,p}});
 const hmx=Math.max(1,...hv.flatMap(x=>[x.a,x.b])),hld=R.reduce((m,r)=>[r.dm,r.di,r.dg].reduce((t,v)=>v>t?v:t,m),'');
