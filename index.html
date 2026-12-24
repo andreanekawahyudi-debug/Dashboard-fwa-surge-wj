@@ -198,7 +198,7 @@ const nb=Ra.length-sbs.reduce((t,x)=>t+x.q.length,0);$('#atpn').textContent=nb?'
 {const bk=r=>!r.sub||r.sub==='(blank)',sm=r=>!AB_||(AB_==='(blank)'?bk(r):r.sub===AB_),RB=Ra.filter(sm),LA=RB.filter(r=>stOf(r)===AS_).slice().sort((a,b)=>((!a.sub||a.sub==='(blank)')?1:0)-((!b.sub||b.sub==='(blank)')?1:0)||String(a.sub).localeCompare(String(b.sub))||a.id.localeCompare(b.id,undefined,{numeric:true})),AH=['Site ID TP','Site ID Surge','Site name','Subcon','GAP WL','ATP WL status'],AA=LA.map(r=>[r.tpid,r.id,r.nm,r.sub&&r.sub!=='(blank)'?r.sub:'(blank)',r.gap,stOf(r)]);
 $('#atpv').innerHTML=CS.map(s=>'<button data-ak="'+esc(s)+'" data-as="'+esc(AB_)+'"'+(s===AS_?' class="on"':'')+'>'+esc(s)+' ('+cell(RB,r=>stOf(r)===s)+')</button>').join('');
 {const so=['<option value="">All Subcons ('+Ra.length+')</option>',...sbs.map(x=>'<option value="'+esc(x.s)+'">'+esc(x.s)+' ('+x.q.length+')</option>')];const nbk=Ra.filter(bk).length;if(nbk)so.push('<option value="(blank)">(blank) ('+nbk+')</option>');$('#atpsb').innerHTML=so.join('');$('#atpsb').value=AB_;$('#atpsb').onchange=e=>{window.atpSb=e.target.value;render()}}
-$('#atpc').textContent=LA.length+' sites: '+AS_+' - '+(AB_||'all Subcons')+' (GAP 04 to 06, '+RB.length+' sites in '+(AB_||'total')+')';
+$('#atpc').textContent=LA.length+' sites: '+AS_;
 $('#atpl').innerHTML='<tr>'+AH.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+AA.map(x=>'<tr>'+x.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
 $('#atpcp').onclick=e=>cpyT(['DU ID','Site name','ATP WL status'],LA.map(r=>[r.du,r.nm,stOf(r)]),e.currentTarget)}
 const HS=[['MOS',r=>r.dm],['Install',r=>r.di],['Integration',r=>r.dg],['OA',r=>r.oM],['ATP',r=>r.aM]];
