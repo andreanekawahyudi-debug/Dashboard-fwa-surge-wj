@@ -168,6 +168,7 @@ details.tgl>summary{cursor:pointer;font-size:13px;color:var(--acc);margin:10px 0
 <h2 style="font-size:20px;margin:4px 0 12px">Topology by Ring Name</h2>
 <section class="kpi" id="tpok"></section>
 <section class="card"><p class="sub" style="margin:0 0 10px">Every Ring Name drawn by its topology (Ring, Chain or Star), with sites placed in the order of their Seq number. Colour shows how far each site has progressed. A site may be integrated only when the earlier Seq numbers are integrated, its CSG is installed and its FO (Progress FO Fatimah) is Termination done or RFS. A dashed circle means that sequence number has no site in the tracker. Follows the filters at the top.</p><div class="seg" id="tpov"></div><div class="seg" id="tpos"></div><div class="lh"><h3 id="tpoc" style="color:var(--ink)"></h3><div class="lc"><input type="search" id="tpoq" list="tpodl" style="min-width:min(100%,340px)" placeholder="Search Ring Name, Site ID or site name" aria-label="Search ring names" autocomplete="off"><datalist id="tpodl"></datalist></div></div><div class="lg" id="tpol"></div></section>
+<section class="card" style="margin-top:12px" id="tps"><h2 style="margin:0 0 6px">CSG simulation: will these sites be able to integrate?</h2><p class="sub" style="margin:0 0 10px">Paste many Site ID Surge, Site_ID TP or DU ID (one per line, or separated by commas). The check assumes CSG will be installed at those sites. A site that is not integrated yet can integrate only if its WL is installed, its FO is Termination done or RFS, and all earlier Seq in its ring are integrated or will be ready as well (New Integration). A site that is already integrated and has no CSG is a Cut Over. Not affected by the filters at the top.</p><textarea id="tpsi" rows="5" placeholder="Example:&#10;125951123&#10;GTI16JB007&#10;32BDG_0412" style="width:100%;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;box-sizing:border-box"></textarea><div style="margin:8px 0 12px"><button class="seg-m" id="tpsx" style="margin:0">Clear</button></div><div id="tpsr"></div></section>
 <section class="card" style="margin-top:12px" id="tpor"></section><section class="card" style="margin-top:12px" id="tpon"></section><section class="card" style="margin-top:12px" id="tpni"></section><section class="card" style="margin-top:12px" id="tpnw"></section><div class="tpg" id="tpog"></div><button id="tpom" hidden></button>
 </div>
 <footer>This dashboard contains restricted company data. Share the link and password only through approved channels.</footer>
@@ -431,8 +432,38 @@ function renderTopo(){const box=$('#tpog');if(!box)return;const R=rows(),ids=new
  box.innerHTML=L.slice(0,N).map(card).join('')||'<p class="sub">No ring name matches.</p>';
  const m=$('#tpom');m.hidden=L.length<=N;m.textContent='Show more ('+(L.length-N)+' left)';m.onclick=()=>{window.tpoN=N+12;renderTopo()};
  $('#tpol').innerHTML=ST.map(s=>'<span><i style="background:'+s[1]+'"></i>'+s[0]+'</span>').join('')+'<span><i style="background:#fff;border:1px dashed #7a8fa3"></i>Sequence missing</span><span><i style="background:#14202b"></i>Hub / end point</span><span><i style="background:#fff;border:2px solid #b3261e"></i>Duplicate seq</span><span><i style="background:#fff;border:3px solid #00b050"></i>Ready to integrate</span><span><i style="background:#fff;border:3px solid #f57c00"></i>Integrated, earlier Seq not yet</span><span><i style="background:#1565c0"></i>C = Cut Over (integrated, no CSG)</span><span><i style="background:#b3261e"></i>C = New Integration (no CSG)</span><span><i style="background:#7b3fa0"></i>F = FO not yet Termination done / RFS</span><span><i style="background:#2b9fd9;height:3px;width:16px;margin-top:4px"></i>Link between integrated sites</span>'}
-const _r=render;render=function(){_r();renderTopo()};
-document.addEventListener('input',e=>{if(e.target.id==='tpoq'){window.tpoN=12;renderTopo()}});
+
+function simRender(){const out=$('#tpsr');if(!out)return;const txt=($('#tpsi').value||'').trim();
+ if(!txt||!D.length){out.innerHTML='<p class="sub">Paste one or more IDs above (Site ID Surge, Site_ID TP or DU ID), one per line or separated by commas.</p>';return}
+ const idx=new Map();D.forEach(r=>{[r.id,r.tpid,r.du].forEach(k=>{if(k){const q=String(k).toLowerCase();(idx.get(q)||idx.set(q,[]).get(q)).push(r)}})});
+ const hit=new Map(),miss=[];let toks=[...new Set(txt.split(/[\n\r,;\t]+/).map(s=>s.trim()).filter(Boolean))];
+ const fnd=t=>{const m=idx.get(t.toLowerCase());if(m){m.forEach(r=>hit.set(r.id,t));return true}return false};
+ toks.forEach(t=>{if(!fnd(t)){const sp=t.split(/\s+/).filter(Boolean);if(sp.length>1&&sp.every(s=>idx.has(s.toLowerCase())))sp.forEach(fnd);else miss.push(t)}});
+ const GA=groups(),res=new Map(),seen=new Set();
+ const mk=(g,r,k,v,why,job)=>({g,r,k,v,why,job});
+ GA.forEach(g=>{if(!g.a.some(r=>hit.has(r.id)))return;g.a.forEach(r=>seen.add(r.id));
+  const live=g.a.filter(r=>r.sq!=null&&!g.ck.get(r.id).drop).sort((x,y)=>x.sq-y.sq);let ok=true;
+  live.forEach(r=>{const k=g.ck.get(r.id),inL=hit.has(r.id);
+   if(r.g){if(inL)res.set(r.id,mk(g,r,k,r.csg?'Already integrated, CSG already installed':'Cut Over',r.csg?'':'CSG connects this site to '+g.nb(r),r.csg?'-':'Cut Over'));return}
+   const csgOk=!!r.csg||inL,why=[];if(!r.i)why.push('WL not installed');if(!k.foOk)why.push('FO '+(r.fo||'blank'));if(!csgOk)why.push('CSG not installed');if(!ok)why.push('waiting for earlier Seq');
+   const pass=!why.length;if(inL)res.set(r.id,mk(g,r,k,pass?'Potential to integrate':'Not yet',why.join('; '),r.csg?'CSG already installed':'New Integration'));if(!pass)ok=false});
+  g.a.forEach(r=>{if(!hit.has(r.id)||res.has(r.id))return;const k=g.ck.get(r.id);
+   if(k.drop)res.set(r.id,mk(g,r,k,'Excluded (DROP / Freeze)','','-'));
+   else{const why=[];if(!r.g){if(!r.i)why.push('WL not installed');if(!k.foOk)why.push('FO '+(r.fo||'blank'))}res.set(r.id,mk(g,r,k,r.g?(r.csg?'Already integrated, CSG already installed':'Cut Over'):(why.length?'Not yet':'Potential to integrate'),'No Seq number: order cannot be checked'+(why.length?'; '+why.join('; '):''),r.g?(r.csg?'-':'Cut Over'):'New Integration'))}});
+ });
+ D.forEach(r=>{if(!hit.has(r.id)||seen.has(r.id))return;const why=[];if(!r.g){if(!r.i)why.push('WL not installed');if(String(r.fo)!=='7. Termination done'&&r.fo!=='8. RFS')why.push('FO '+(r.fo||'blank'))}
+  res.set(r.id,{g:{n:'(no ring name)',csgN:'',tot:'',nb:()=>''},r,k:{},v:r.g?(r.csg?'Already integrated, CSG already installed':'Cut Over'):(why.length?'Not yet':'Potential to integrate'),why:'No ring name: order cannot be checked'+(why.length?'; '+why.join('; '):''),job:r.g?(r.csg?'-':'Cut Over'):'New Integration'})});
+ const A=[...res.values()].sort((p,q)=>p.g.n.localeCompare(q.g.n,undefined,{numeric:true})||(p.r.sq==null?99:p.r.sq)-(q.r.sq==null?99:q.r.sq));
+ const cn=f=>A.filter(f).length,pot=cn(x=>x.v==='Potential to integrate'),ny=cn(x=>x.v==='Not yet'),co=cn(x=>x.v==='Cut Over'),oth=A.length-pot-ny-co;
+ const H=['Input','Site ID Surge','Site name','Ring Name','Seq','Result','CSG job','Reason / connection','Site_ID TP','Topology','CSG installed now'];
+ const ro=x=>[hit.get(x.r.id),x.r.id,x.r.nm,x.g.n,x.r.sq==null?'':x.r.sq,x.v,x.job,x.why,x.r.tpid,x.r.tl||'',x.r.csg?'Yes':'No'];
+ const rows_=A.map(ro).concat(miss.map(t=>[t,'','','','','Not found in tracker','','','','','']));
+ const SA=window.tpoSA||(window.tpoSA={}),cls=v=>v==='Potential to integrate'?'tpg1':v==='Not yet'?'tpw':v==='Cut Over'?'tpco':'';
+ const shown=rows_.slice(0,SA.s?rows_.length:8);
+ out.innerHTML='<div class="tpw0" style="margin:0 0 10px"><span class="tpg1">Potential to integrate: '+pot+'</span><span class="tpw">Not yet: '+ny+'</span><span class="tpco">Cut Over: '+co+'</span>'+(oth?'<span class="tpb">Other: '+oth+'</span>':'')+(miss.length?'<span class="tpw">Not found: '+miss.length+'</span>':'')+'<span class="tpb">'+toks.length+' IDs entered, '+A.length+' sites matched</span></div><div class="lh"><span></span><button class="cpb" id="tpsc">Copy for Excel</button></div><div class="tw scroll"><table><tr>'+H.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+shown.map(r=>'<tr>'+r.map((v,i)=>'<td>'+(i===5?'<span class="'+cls(v)+'">'+esc(v)+'</span>':esc(v))+'</td>').join('')+'</tr>').join('')+'</table></div>'+(rows_.length>8?'<button class="seg-m" id="tpss">'+(SA.s?'Show first 8 only':'Show all '+rows_.length+' rows')+'</button>':'');
+ $('#tpsc').onclick=e=>cpyT(H,rows_,e.currentTarget);const sb=$('#tpss');if(sb)sb.onclick=()=>{SA.s=!SA.s;simRender()}}
+const _r=render;render=function(){_r();renderTopo();simRender()};
+document.addEventListener('input',e=>{if(e.target.id==='tpoq'){window.tpoN=12;renderTopo()}if(e.target.id==='tpsi'){clearTimeout(window.tpsT);window.tpsT=setTimeout(simRender,250)}});document.addEventListener('click',e=>{if(e.target.id==='tpsx'){$('#tpsi').value='';simRender()}});
 })();
 
 render();
